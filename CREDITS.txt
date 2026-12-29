@@ -7,6 +7,27 @@ meow_tabby_1.wav to meow_tabby_3.wav: The tabby's meows. Cat Meow 1 (https://fre
 meow_ginger_1.wav: The second meow in cat_mewfood.wav. Cat Purr & Meow (https://opengameart.org/content/cat-purr-meow) by Kerzoven
 meow_ginger_2.wav and meow_ginger_3.wav: The two meows in cat_softmew.wav. The same page
 meow_black_1.wav to meow_black_3.wav: The fourth, third, and seventh meows. Cat Wants Food (https://freesound.org/people/Oneirophile/sounds/120160/) by Oneirophile
+eat_1.wav to eat_5.wav: Crunching, one for each bite. My cat Athos while eating dry food (https://freesound.org/people/piermic/sounds/323043/) by piermic, at 0:00.6, 0:02.4, 0:05.9, 0:08.6, and 0:17.2
+lap_1.wav to lap_8.wav: One lap of water each. Cat lapping from a cup (https://freesound.org/people/PhilllChabbb/sounds/345983/) by PhilllChabbb
+lick_1.wav to lick_6.wav: One lick of the fur each. A cat licking his tummy (https://freesound.org/people/DocSmilax/sounds/467080/) by DocSmilax, from 0:01.7 to 0:05.0
+smack_1.wav: A cat smacks its lips. Waking up (https://freesound.org/people/HenKonen/sounds/757186/) by HenKonen, from 0:01.4
+snore_1.wav to snore_5.wav: One snore each. Snoring (https://freesound.org/people/CatPhony/sounds/844716/) by CatPhony
+old_snore_1.wav to old_snore_3.wav: One breath in and out each. An old cat snoring (https://freesound.org/people/ArcticWanderer/sounds/811963/) by ArcticWanderer, at 0:00.7, 0:04.2, and 0:07.9
+bat_1.wav to bat_4.wav, and scuffle_1.wav to scuffle_3.wav: A paw on a toy, and a longer tussle. Cat playing with a toy (https://freesound.org/people/16GPanskaZlochova_Eliska/sounds/496276/) by 16GPanskaZlochova_Eliska, after 0:13
+box_1.wav to box_3.wav: The cat gets into the box. Cardboard box rustle (https://freesound.org/people/ittou/sounds/465449/) by ittou, at 0:03.2, 0:05.9, and 0:08.3
+landing_1.wav to landing_3.wav: The parcel lands. The same recording, at 0:00.9, 0:05.3, and 0:06.6
+tape_1.wav: The tape comes off the parcel. Tear tape (https://freesound.org/people/Grubzyy/sounds/422727/) by Grubzyy
+flaps_1.wav: The flaps of the parcel open. Open cardboard box compartment (https://freesound.org/people/newagesoup/sounds/364740/) by newagesoup
+paper_1.wav to paper_6.wav, and rip_1.wav and rip_2.wav: Paper crinkles, and a thing comes out of it. Paper, crumple, rip, unwrap gift (https://freesound.org/people/JohnsonBrandEditing/sounds/173939/) by JohnsonBrandEditing, after 0:08.8, and at 0:02.4 and 0:04.0
+kibble.wav: Biscuits fall into the bowl, without an end. Pouring cat biscuit into a bowl (https://freesound.org/people/Caitlin_100/sounds/365654/) by Caitlin_100
+lamp_1.wav to lamp_4.wav: A lamp goes on or off. A light switch (https://freesound.org/people/FillSoko/sounds/257958/) by FillSoko
+clock.wav: Six ticks of the clock, without an end. A clock across a kitchen (https://freesound.org/people/Fauxtogramme/sounds/676288/) by Fauxtogramme, from 0:01.0, with most of the hum taken away
+rain.wav: Rain on the window, without an end. Rain on a window (https://freesound.org/people/AderuMoro/sounds/845591/) by AderuMoro, softened above 3,200 Hz
+thunder_1.wav: Distant thunder. A distant rumble (https://freesound.org/people/freemanwalking/sounds/570334/) by freemanwalking, from 0:03.3. Only what is below 900 Hz is left, which takes out most of its rain
+coin_1.wav: Coins come or go. Coins into a box (https://freesound.org/people/5thWall/sounds/190945/) by 5thWall, the last half second
+shutter_1.wav to shutter_3.wav, and zoom_1.wav to zoom_3.wav: The camera takes a photo, and its lens moves. Focusing, then the click (https://freesound.org/people/uEffects/sounds/207865/) by uEffects
+page_1.wav: The album opens. Page turn (https://freesound.org/people/LilMati/sounds/397548/) by LilMati
+needle_1.wav: The needle drops on a record. Static and pops (https://freesound.org/people/transitking/sounds/59289/) by transitking, from 0:01.3
 music/calm_currents.mp3: Music. Calm Currents (https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/calm-currents-lofi-relax-calm/) by HoliznaCC0
 music/into_the_mist.mp3: Music. Into The Mist (https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/into-the-mist-lofi-calm-relaxed/) by HoliznaCC0
 music/tokyo_sunset.mp3: Music. Tokyo Sunset (https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/) by HoliznaCC0
