@@ -426,7 +426,7 @@ window.newestGame = (() => {
 	} else if (missing.length) {
 		page.fail(missing.join(', '), "This browser can't show the game. Update it, or open this page in the newest Safari, Chrome, Edge, or Firefox.");
 	} else {
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?865329c49429","fileSizes":{"index.pck?865329c49429":27927984,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?210a050b445a","fileSizes":{"index.pck?210a050b445a":28748860,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 		window.newestGame.watch(config.mainPack);
 		new Engine(config).startGame({
 			onProgress: (current, total) => total > 0 && page.download(current / total),
