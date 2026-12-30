@@ -16,6 +16,7 @@ old_snore_1.wav to old_snore_3.wav: One breath in and out each. An old cat snori
 bat_1.wav to bat_4.wav, and scuffle_1.wav to scuffle_3.wav: A paw on a toy, and a longer tussle. Cat playing with a toy (https://freesound.org/people/16GPanskaZlochova_Eliska/sounds/496276/) by 16GPanskaZlochova_Eliska, after 0:13
 box_1.wav to box_3.wav: The cat gets into the box. Cardboard box rustle (https://freesound.org/people/ittou/sounds/465449/) by ittou, at 0:03.2, 0:05.9, and 0:08.3
 landing_1.wav to landing_3.wav: The parcel lands. The same recording, at 0:00.9, 0:05.3, and 0:06.6
+knock_1.wav: Somebody knocks at the front door. landing_1.wav, landing_3.wav, and landing_1.wav again, 0.24 seconds apart
 tape_1.wav: The tape comes off the parcel. Tear tape (https://freesound.org/people/Grubzyy/sounds/422727/) by Grubzyy
 flaps_1.wav: The flaps of the parcel open. Open cardboard box compartment (https://freesound.org/people/newagesoup/sounds/364740/) by newagesoup
 paper_1.wav to paper_6.wav, and rip_1.wav and rip_2.wav: Paper crinkles, and a thing comes out of it. Paper, crumple, rip, unwrap gift (https://freesound.org/people/JohnsonBrandEditing/sounds/173939/) by JohnsonBrandEditing, after 0:08.8, and at 0:02.4 and 0:04.0

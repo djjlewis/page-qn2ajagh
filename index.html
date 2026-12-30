@@ -258,6 +258,24 @@ if (window.WebGL2RenderingContext) {
 }
 		</script>
 		<script>
+// Shows only some of the pictures while the game says how many milliseconds apart they can be. That saves the battery.
+// Godot's own limit counts in time, so now and then it would show two pictures close together, or miss one.
+window.pictures = (() => {
+	const ask = window.requestAnimationFrame.bind(window);
+	const pictures = { apart: 0 };
+	let last = 0;
+	window.requestAnimationFrame = (draw) => ask(function next(now) {
+		if (now - last < pictures.apart) {
+			ask(next);
+			return;
+		}
+		last = now;
+		draw(now);
+	});
+	return pictures;
+})();
+		</script>
+		<script>
 // What the page shows. The game calls show and finish, as it draws its first pictures.
 window.loadingPage = (() => {
 	// How long nothing may happen before the page asks about the connection.
@@ -408,7 +426,7 @@ window.newestGame = (() => {
 	} else if (missing.length) {
 		page.fail(missing.join(', '), "This browser can't show the game. Update it, or open this page in the newest Safari, Chrome, Edge, or Firefox.");
 	} else {
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?7b092a1c9584","fileSizes":{"index.pck?7b092a1c9584":24904280,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?865329c49429","fileSizes":{"index.pck?865329c49429":27927984,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 		window.newestGame.watch(config.mainPack);
 		new Engine(config).startGame({
 			onProgress: (current, total) => total > 0 && page.download(current / total),
