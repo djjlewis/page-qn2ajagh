@@ -230,7 +230,7 @@ if (window.WebGL2RenderingContext) {
 			return real.apply(this, before.apply(this, given) || given);
 		};
 	};
-	if (!window.name.endsWith(EVERY)) {
+	if (!window.name.includes(EVERY)) {
 		wrap('shaderSource', (shader, source) => {
 			if (/^#define USE_RADIANCE_MAP/m.test(source) && !/^#define DISABLE_LIGHTMAP/m.test(source)) {
 				empty.add(shader);
@@ -247,7 +247,7 @@ if (window.WebGL2RenderingContext) {
 		});
 		for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
 			wrap(name, () => {
-				if (used && empty.has(used) && !window.name.endsWith(EVERY)) {
+				if (used && empty.has(used) && !window.name.includes(EVERY)) {
 					console.error('The game draws with a shader that the page left out.');
 					window.name += EVERY;
 					location.reload();
@@ -336,6 +336,7 @@ window.loadingPage = (() => {
 	return {
 		fail,
 		finish,
+		isLoading: () => !isOver,
 		download: (share) => go(share * (STARTED - 0.05)),
 		start: () => {
 			go(STARTED);
@@ -349,6 +350,54 @@ window.loadingPage = (() => {
 	};
 })();
 		</script>
+		<script id="newest">
+// Opens the page again when its address has a newer version of the game than this one. It looks as the game loads, and when
+// the player comes back to it, because a phone can keep a game from its home screen open for days. A window opens each
+// version once, so it can't go round in circles.
+window.newestGame = (() => {
+	// Somebody who was away for less than this is still in the middle of something.
+	const AWAY = 5 * 60000;
+	// Somebody who has been back for this long is playing, even if they only watch the cat.
+	const SETTLED = 5000;
+	let left = 0;
+	let isTouched = false;
+
+	const look = async (isQuiet) => {
+		// The browser may have kept the page. This goes past that, and keeps the new one instead.
+		const answer = await fetch(location.href, { cache: 'reload' });
+		const there = (await answer.text()).match(/"mainPack":"(index\.pck\?\w+)"/);
+		// The name of the window lasts when it opens the page again.
+		if (there && !window.name.includes(there[1]) && isQuiet()) {
+			window.name += ` ${there[1]}`;
+			location.reload();
+		}
+	};
+	const lookIf = (isQuiet) => look(isQuiet).catch((error) => console.warn('Could not look for a newer version.', error));
+
+	const watch = (version) => {
+		if (!version) {
+			return;
+		}
+		if (!window.name.includes(version)) {
+			window.name += ` ${version}`;
+		}
+		lookIf(() => window.loadingPage.isLoading());
+		for (const touch of ['pointerdown', 'keydown']) {
+			addEventListener(touch, () => { isTouched = true; }, true);
+		}
+		document.addEventListener('visibilitychange', () => {
+			const now = Date.now();
+			if (document.visibilityState === 'hidden') {
+				left = now;
+			} else if (left && now - left >= AWAY) {
+				isTouched = false;
+				lookIf(() => !isTouched && Date.now() - now < SETTLED);
+			}
+		});
+	};
+	return { watch };
+})();
+		</script>
 		<script src="index.js"></script>
 		<script>
 {
@@ -359,7 +408,9 @@ window.loadingPage = (() => {
 	} else if (missing.length) {
 		page.fail(missing.join(', '), "This browser can't show the game. Update it, or open this page in the newest Safari, Chrome, Edge, or Firefox.");
 	} else {
-		new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?c7b0cf59ddb8","fileSizes":{"index.pck?c7b0cf59ddb8":24689744,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?7b092a1c9584","fileSizes":{"index.pck?7b092a1c9584":24904280,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		window.newestGame.watch(config.mainPack);
+		new Engine(config).startGame({
 			onProgress: (current, total) => total > 0 && page.download(current / total),
 			onExit: (code) => page.fail(`The game closed with code ${code}.`),
 		}).then(page.start, page.fail);
