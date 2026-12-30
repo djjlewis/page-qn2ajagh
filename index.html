@@ -3,8 +3,9 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Cat House</title>
+		<title>Pepperwick</title>
 		<style>
+/* The colours are those of cut_paper.gd. Only transform and opacity move, because they go on while the game is busy. */
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
@@ -12,8 +13,7 @@ html, body, #canvas {
 }
 
 body {
-	color: white;
-	background-color: black;
+	background: #f8ead0;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -26,68 +26,137 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #21333b;
+#loading {
+	position: fixed;
+	inset: 0;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
 	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
+	justify-content: center;
+	gap: min(20px, 3vh);
+	padding: 16px;
+	box-sizing: border-box;
+	background: #f8ead0;
+	color: #241719;
+	font: 600 22px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
 	text-align: center;
-	z-index: 1;
+	transition: opacity 0.5s;
+}
+
+#loading.is-over {
+	opacity: 0;
+	pointer-events: none;
+}
+
+#loading p {
+	margin: 0;
+	max-width: 26em;
+}
+
+/* Safari only goes on moving a picture that is an element of its own, so each part of the cat that moves is one. */
+#cat {
+	position: relative;
+	width: min(250px, 60vw, 42vh);
+	aspect-ratio: 200 / 205;
+}
+
+#cat svg {
+	position: absolute;
+	inset: 0;
+	overflow: visible;
+}
+
+#tail {
+	transform-origin: 64% 90%;
+	animation: swish 3.2s ease-in-out infinite;
+}
+
+#ear {
+	transform-origin: 55.5% 20.5%;
+	animation: flick 5.3s infinite;
+}
+
+#lids {
+	transform-origin: 50% 26%;
+	animation: blink 6.1s infinite;
+}
+
+@keyframes swish {
+	0%, 100% { transform: rotate(-5deg); }
+	50% { transform: rotate(9deg); }
+}
+
+@keyframes flick {
+	0%, 90%, 94%, 100% { transform: none; }
+	92%, 96% { transform: rotate(13deg); }
+}
+
+@keyframes blink {
+	0%, 84%, 100% { transform: scaleY(0); }
+	89%, 93% { transform: scaleY(1); }
+}
+
+#bar {
+	width: min(280px, 70vw);
+	height: 16px;
+	border-radius: 8px;
+	background: #e9d3ab;
+	overflow: hidden;
+}
+
+#share {
+	height: 100%;
+	border-radius: 8px;
+	background: #b23c1f;
+	transform: translateX(-100%);
+	transition: transform 0.4s ease-out;
+}
+
+#loading .note {
+	font-size: 17px;
+	font-weight: 500;
+	opacity: 0.75;
+}
+
+#patience {
+	animation: appear 0.8s 8s both;
+}
+
+@keyframes appear {
+	from { opacity: 0; }
+	to { opacity: 0.75; }
+}
+
+#again {
+	border: 0;
+	border-radius: 16px;
+	padding: 14px 32px;
+	background: #e6a02c;
+	color: inherit;
+	font: inherit;
+	box-shadow: 0 4px 0 #a8701a;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+@media (max-height: 420px) {
+	#loading {
+		font-size: 19px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#tail, #ear, #lids {
+		animation: none;
+	}
+
+	#lids {
+		display: none;
+	}
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -95,128 +164,207 @@ body {
 <meta name="robots" content="noindex, nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cat House">
+<meta name="apple-mobile-web-app-title" content="Pepperwick">
 	</head>
 	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<canvas id="canvas" tabindex="-1"></canvas>
+		<div id="loading">
+			<div id="cat" aria-hidden="true">
+				<svg viewBox="30 20 200 205">
+					<ellipse cx="122" cy="214" rx="78" ry="9" fill="#e9d3ab"/>
+				</svg>
+				<svg id="tail" viewBox="30 20 200 205">
+					<path d="M150 212 C186 216 212 196 208 164 C206 146 190 140 184 150 C179 159 192 163 190 175 C187 191 168 194 148 190 Z" fill="#cf8420"/>
+				</svg>
+				<svg viewBox="30 20 200 205">
+					<path d="M76 212 C70 172 82 128 104 104 L142 104 C164 128 174 172 168 212 Z" fill="#e6a02c"/>
+					<path d="M104 112 C98 140 104 168 122 180 C140 168 146 140 140 112 Z" fill="#fdf5e4"/>
+					<path d="M77 178 L96 172 L78 191 Z M80 158 L97 156 L78 169 Z M167 178 L148 172 L166 191 Z M164 158 L147 156 L166 169 Z" fill="#b23c1f"/>
+					<path d="M100 213 L103 164 C106 158 117 158 119 164 L120 213 Z M124 213 L125 164 C127 158 138 158 141 164 L144 213 Z" fill="#f0b04a"/>
+					<path d="M96 214 C96 203 120 203 121 214 Z M123 214 C124 203 148 203 148 214 Z" fill="#fdf5e4"/>
+					<path d="M84 70 L80 26 L112 48 Z" fill="#e6a02c"/>
+					<path d="M88 59 L86 37 L103 49 Z" fill="#b8604a"/>
+				</svg>
+				<svg id="ear" viewBox="30 20 200 205">
+					<path d="M160 70 L164 26 L132 48 Z" fill="#e6a02c"/>
+					<path d="M156 59 L158 37 L141 49 Z" fill="#b8604a"/>
+				</svg>
+				<svg viewBox="30 20 200 205">
+					<path d="M122 42 C150 42 168 58 168 80 C168 102 148 118 122 118 C96 118 76 102 76 80 C76 58 94 42 122 42 Z" fill="#e6a02c"/>
+					<path d="M117 43 L122 64 L127 43 Z M103 46 L111 62 L112 44 Z M141 46 L133 62 L132 44 Z M77 82 L92 86 L78 91 Z M167 82 L152 86 L166 91 Z" fill="#b23c1f"/>
+					<path d="M122 86 C134 86 143 94 142 102 C140 111 132 116 122 116 C112 116 104 111 102 102 C101 94 110 86 122 86 Z" fill="#fdf5e4"/>
+					<path d="M91 80 Q102 68 113 82 Q101 89 91 80 Z M153 80 Q142 68 131 82 Q143 89 153 80 Z" fill="#e8d44d"/>
+					<path d="M102.5 74 Q106 80 102.5 86 Q99 80 102.5 74 Z M141.5 74 Q145 80 141.5 86 Q138 80 141.5 74 Z" fill="#241719"/>
+					<path d="M116 91 L128 91 L122 98 Z" fill="#b8604a"/>
+					<path d="M122 98 L122 102 M122 102 Q117 108 111 104 M122 102 Q127 108 133 104" fill="none" stroke="#241719" stroke-width="2" stroke-linecap="round"/>
+					<path d="M103 99 L74 95 M103 103 L75 106 M141 99 L170 95 M141 103 L169 106" stroke="#fffaf0" stroke-width="1.5" stroke-linecap="round"/>
+				</svg>
+				<svg id="lids" viewBox="30 20 200 205">
+					<path d="M90 74 Q102 66 114 76 L114 84 Q101 91 90 81 Z M154 74 Q142 66 130 76 L130 84 Q143 91 154 81 Z" fill="#d8922a"/>
+					<path d="M92 81 Q102 89 112 82 M152 81 Q142 89 132 82" fill="none" stroke="#241719" stroke-width="2" stroke-linecap="round"/>
+				</svg>
+			</div>
+			<noscript>
+				<style>#line, #bar, #patience { display: none; }</style>
+				<p>The game needs JavaScript, which is turned off in this browser.</p>
+			</noscript>
+			<p id="line" role="status">The cat is on its way</p>
+			<div id="bar"><div id="share"></div></div>
+			<p id="patience" class="note">The first time can take a minute. After that it's quicker.</p>
+			<button id="again" hidden>Try again</button>
+			<p id="reason" class="note" hidden></p>
 		</div>
+		<script>
+// Godot prepares every 3D shader in four plain versions as soon as it meets it. They were nearly half of the first load,
+// and the game never draws with them, because they are for a scene with baked light. So the browser gets an empty shader
+// instead. If the game draws with one after all, the page opens again with all of them.
+if (window.WebGL2RenderingContext) {
+	// The name of a window lasts when it opens its page again, even in a frame that may not store anything.
+	const EVERY = ' every shader';
+	const gl = WebGL2RenderingContext.prototype;
+	const empty = new WeakSet();
+	let used = null;
+	const wrap = (name, before) => {
+		const real = gl[name];
+		gl[name] = function (...given) {
+			return real.apply(this, before.apply(this, given) || given);
+		};
+	};
+	if (!window.name.endsWith(EVERY)) {
+		wrap('shaderSource', (shader, source) => {
+			if (/^#define USE_RADIANCE_MAP/m.test(source) && !/^#define DISABLE_LIGHTMAP/m.test(source)) {
+				empty.add(shader);
+				return [shader, '#version 300 es\nprecision mediump float;\nvoid main() {}\n'];
+			}
+		});
+		wrap('attachShader', (program, shader) => {
+			if (empty.has(shader)) {
+				empty.add(program);
+			}
+		});
+		wrap('useProgram', (program) => {
+			used = program;
+		});
+		for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+			wrap(name, () => {
+				if (used && empty.has(used) && !window.name.endsWith(EVERY)) {
+					console.error('The game draws with a shader that the page left out.');
+					window.name += EVERY;
+					location.reload();
+				}
+			});
+		}
+	}
+}
+		</script>
+		<script>
+// What the page shows. The game calls show and finish, as it draws its first pictures.
+window.loadingPage = (() => {
+	// How long nothing may happen before the page asks about the connection.
+	const STALLS = 20000;
+	// How far along the bar the game starts to draw, and how far it is when it has drawn everything.
+	const STARTED = 0.65;
+	const DRAWN = 0.97;
+	const part = (id) => document.getElementById(id);
+	const first = part('line').textContent;
+	let isOver = false;
+	let isHeard = false;
+	let shown = 0;
+	let stall = 0;
 
+	const say = (words) => {
+		part('line').textContent = words;
+		part('patience').hidden = words !== first;
+		part('again').hidden = words === first;
+	};
+	const go = (share) => {
+		if (isOver) {
+			return;
+		}
+		shown = Math.max(shown, Math.min(share, 1));
+		part('share').style.transform = `translateX(${(shown - 1) * 100}%)`;
+		say(first);
+		clearTimeout(stall);
+		stall = setTimeout(say, STALLS, "This is slow today. You can wait, or check that you're online and try again.");
+	};
+	const finish = () => {
+		if (isOver) {
+			return;
+		}
+		go(1);
+		clearTimeout(stall);
+		isOver = true;
+		// The first picture of the game is there one frame later.
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			// On a phone on its side, this is what shows beside the notch.
+			document.body.style.background = '#241719';
+			part('loading').classList.add('is-over');
+			setTimeout(() => part('loading').remove(), 600);
+		}));
+	};
+	const fail = (error, words = "The game didn't load. Check that you're online, and try again.") => {
+		if (isOver) {
+			return;
+		}
+		console.error(error);
+		clearTimeout(stall);
+		isOver = true;
+		say(words);
+		part('bar').hidden = true;
+		part('reason').textContent = String((error && error.message) || error).slice(0, 200);
+		part('reason').hidden = false;
+	};
+	// Godot says nothing about some downloads that fail. Once the game runs, a browser that refuses to play a sound yet
+	// is no reason to stop.
+	const judge = (error) => {
+		if (error && (shown < STARTED || !(error instanceof DOMException))) {
+			fail(error);
+		}
+	};
+
+	addEventListener('unhandledrejection', (event) => judge(event.reason));
+	addEventListener('error', (event) => judge(event.error));
+	part('again').addEventListener('click', () => location.reload());
+	part('canvas').addEventListener('webglcontextlost', (event) => {
+		if (!isOver) {
+			// Godot would put a plain warning over the page.
+			event.stopImmediatePropagation();
+			fail('The graphics stopped.', 'The game stopped while it was loading. Close other apps and pages, and try again.');
+		}
+	});
+	go(0);
+	return {
+		fail,
+		finish,
+		download: (share) => go(share * (STARTED - 0.05)),
+		start: () => {
+			go(STARTED);
+			// A browser may still have an older game, which doesn't say when it is ready.
+			setTimeout(() => isHeard || finish(), 3000);
+		},
+		show: (share) => {
+			isHeard = true;
+			go(STARTED + (DRAWN - STARTED) * share);
+		},
+	};
+})();
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?119d8cb7c485","fileSizes":{"index.pck?119d8cb7c485":20354904,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
+{
+	const page = window.loadingPage;
+	const missing = window.Engine ? Engine.getMissingFeatures({ threads: false }) : [];
+	if (!window.Engine) {
+		page.fail('index.js is missing.');
+	} else if (missing.length) {
+		page.fail(missing.join(', '), "This browser can't show the game. Update it, or open this page in the newest Safari, Chrome, Edge, or Firefox.");
 	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+		new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?c7b0cf59ddb8","fileSizes":{"index.pck?c7b0cf59ddb8":24689744,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+			onProgress: (current, total) => total > 0 && page.download(current / total),
+			onExit: (code) => page.fail(`The game closed with code ${code}.`),
+		}).then(page.start, page.fail);
 	}
-}());
+}
 		</script>
 	</body>
 </html>
