@@ -269,10 +269,75 @@ window.pictures = (() => {
 			ask(next);
 			return;
 		}
+		const took = now - last;
 		last = now;
+		const start = performance.now();
+		// The game can change it as it draws.
+		const { apart } = pictures;
 		draw(now);
+		pictures.drawn?.(took - apart, performance.now() - start);
 	});
 	return pictures;
+})();
+		</script>
+		<script id="speed">
+// With #speed at the end of its address, the page says how smoothly the game runs, for a picture of the screen of a device
+// where it stutters.
+(() => {
+	// At 60 pictures a second, one that takes longer than this many milliseconds is late.
+	const LATE = 25;
+	// How many of the longest waits it lists, and of how many pictures it knows the work.
+	const MOST = 6;
+	const RECENT = 600;
+	const board = document.createElement('pre');
+	board.style.cssText = 'position:fixed;left:8px;bottom:8px;margin:0;padding:8px 12px;border-radius:12px;background:#241719cc;color:#f8ead0;font:14px/1.4 ui-monospace,monospace;pointer-events:none;z-index:1';
+	const pauses = [];
+	const works = [];
+	let began = 0;
+	let all = 0;
+	let late = 0;
+	// Whether the player was on another page since the last picture.
+	let wasAway = false;
+	const tell = () => {
+		const middle = [...works].sort((a, b) => a - b)[works.length >> 1];
+		board.textContent = [
+			`${Math.round((performance.now() - began) / 1000)} s, ${innerWidth} x ${innerHeight} at ${devicePixelRatio}`,
+			`late: ${late} of ${all} pictures`,
+			`work for one: ${middle.toFixed(0)} ms`,
+			'longest waits:',
+			...pauses.map((pause) => `  ${pause.wait.toFixed(0)} ms at ${pause.at.toFixed(1)} s, work ${pause.work.toFixed(0)} ms`),
+		].join('\n');
+	};
+	// `wait` leaves out the time that a quiet room waits on purpose.
+	const drawn = (wait, work) => {
+		if (window.loadingPage.isLoading()) {
+			return;
+		}
+		if (!began) {
+			began = performance.now();
+			document.body.append(board);
+			setInterval(tell, 1000);
+		} else if (!wasAway) {
+			all += 1;
+			late += wait > LATE;
+			// It waited for the work on the picture before it.
+			pauses.push({ wait, work: works.at(-1), at: (performance.now() - began) / 1000 });
+			pauses.sort((a, b) => b.wait - a.wait).splice(MOST);
+		}
+		wasAway = false;
+		works.push(work);
+		works.splice(0, works.length - RECENT);
+	};
+	const start = () => {
+		if (location.hash === '#speed') {
+			window.pictures.drawn = drawn;
+		}
+	};
+	addEventListener('hashchange', start);
+	document.addEventListener('visibilitychange', () => {
+		wasAway = true;
+	});
+	start();
 })();
 		</script>
 		<script>
@@ -426,7 +491,7 @@ window.newestGame = (() => {
 	} else if (missing.length) {
 		page.fail(missing.join(', '), "This browser can't show the game. Update it, or open this page in the newest Safari, Chrome, Edge, or Firefox.");
 	} else {
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?210a050b445a","fileSizes":{"index.pck?210a050b445a":28748860,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?231bf2b366eb","fileSizes":{"index.pck?231bf2b366eb":32152300,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 		window.newestGame.watch(config.mainPack);
 		new Engine(config).startGame({
 			onProgress: (current, total) => total > 0 && page.download(current / total),
