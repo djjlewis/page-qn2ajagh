@@ -127,7 +127,7 @@ body {
 	to { opacity: 0.75; }
 }
 
-#again {
+#again, #main, #other {
 	border: 0;
 	border-radius: 16px;
 	padding: 14px 32px;
@@ -137,6 +137,25 @@ body {
 	box-shadow: 0 4px 0 #a8701a;
 	cursor: pointer;
 	touch-action: manipulation;
+}
+
+/* The first choice is on the right, or on top where they don't fit side by side. */
+#choices {
+	display: flex;
+	flex-flow: row-reverse wrap;
+	justify-content: center;
+	gap: 14px;
+}
+
+/* A question needs more room than the bar. */
+#loading.asks #cat {
+	width: min(250px, 60vw, 24vh);
+}
+
+/* Gold does something, and sand is any other choice, as in cut_paper.gd. */
+#other {
+	background: #e9d3ab;
+	box-shadow: 0 4px 0 #b89f72;
 }
 
 [hidden] {
@@ -213,6 +232,7 @@ body {
 			<p id="patience" class="note">The first time can take a minute. After that it's quicker.</p>
 			<button id="again" hidden>Try again</button>
 			<p id="reason" class="note" hidden></p>
+			<div id="choices" hidden><button id="main"></button><button id="other"></button></div>
 		</div>
 		<script>
 // Godot prepares every 3D shader in four plain versions as soon as it meets it. They were nearly half of the first load,
@@ -397,6 +417,33 @@ window.loadingPage = (() => {
 		part('reason').textContent = String((error && error.message) || error).slice(0, 200);
 		part('reason').hidden = false;
 	};
+	// Asks something before the game loads. Each choice has its words and what it does.
+	const ask = (words, reason, main, other) => {
+		clearTimeout(stall);
+		part('loading').classList.add('asks');
+		part('line').textContent = words;
+		part('bar').hidden = part('patience').hidden = true;
+		tell(reason);
+		part('choices').hidden = false;
+		for (const [id, choice] of [['main', main], ['other', other]]) {
+			part(id).textContent = choice?.words ?? '';
+			part(id).onclick = choice?.does;
+			part(id).hidden = !choice;
+		}
+	};
+	// Says something else below the question. The buttons stay where they are, or a second tap could land on another one.
+	const tell = (reason) => {
+		part('reason').style.minHeight = `${part('reason').offsetHeight}px`;
+		part('reason').textContent = reason;
+		part('reason').hidden = false;
+	};
+	// Loads the game after a question.
+	const load = () => {
+		part('loading').classList.remove('asks');
+		part('choices').hidden = part('reason').hidden = true;
+		part('bar').hidden = false;
+		go(0);
+	};
 	// Godot says nothing about some downloads that fail. Once the game runs, a browser that refuses to play a sound yet
 	// is no reason to stop.
 	const judge = (error) => {
@@ -417,6 +464,9 @@ window.loadingPage = (() => {
 	});
 	go(0);
 	return {
+		ask,
+		tell,
+		load,
 		fail,
 		finish,
 		isLoading: () => !isOver,
@@ -432,6 +482,28 @@ window.loadingPage = (() => {
 		},
 	};
 })();
+		</script>
+		<script>
+// Godot takes the typing back as soon as a finger lands on the game. That closes the keyboard, Safari slides the page back
+// down, and the finger lifts from another place than the button it pressed. So the field keeps the typing until the finger
+// has lifted. A canvas without a tabindex can't take it.
+{
+	const canvas = document.getElementById('canvas');
+	const letGo = (event) => {
+		if (!canvas.hasAttribute('tabindex') && !event.touches.length) {
+			canvas.tabIndex = 0;
+			canvas.focus();
+		}
+	};
+	canvas.addEventListener('touchstart', () => {
+		if (document.activeElement.matches('input, textarea')) {
+			canvas.removeAttribute('tabindex');
+		}
+	}, true);
+	// These come after Godot has read where the finger was.
+	addEventListener('touchend', letGo);
+	addEventListener('touchcancel', letGo);
+}
 		</script>
 		<script id="newest">
 // Opens the page again when its address has a newer version of the game than this one. It looks as the game loads, and when
@@ -481,22 +553,135 @@ window.newestGame = (() => {
 	return { watch };
 })();
 		</script>
+		<script id="only">
+// Lets only the page that opened last save. Each page has the saved games in its memory, and Godot makes the browser's copy
+// the same as that. So an older page, which a tap on the link in a message leaves open, would put its own games in the
+// place of newer ones, and delete the newer photos.
+window.onlyPage = (() => {
+	// The browser keeps this beside the saved games, for every page that shares them.
+	const LAST = 'pepperwick page';
+	// In the name of a window that has made way for another.
+	const ASIDE = ' aside';
+	const me = `${Date.now()} ${Math.random()}`;
+	let isIn = false;
+
+	const isOld = () => {
+		try {
+			return isIn && localStorage.getItem(LAST) !== me;
+		} catch {
+			return false;
+		}
+	};
+	const claim = () => {
+		window.name = window.name.replace(ASIDE, '');
+		try {
+			localStorage.setItem(LAST, me);
+			isIn = true;
+		} catch (error) {
+			console.warn("Another page could save over this one, because the browser doesn't keep anything.", error);
+		}
+	};
+
+	if (window.IDBDatabase) {
+		const real = IDBDatabase.prototype.transaction;
+		IDBDatabase.prototype.transaction = function (...given) {
+			if (isOld()) {
+				throw new Error('A newer page has the saved games.');
+			}
+			return real.apply(this, given);
+		};
+	}
+	// The player has come back to an old page, so it opens again with the newest games.
+	const comeBack = () => {
+		if (document.visibilityState === 'visible' && isOld()) {
+			location.reload();
+		}
+	};
+	document.addEventListener('visibilitychange', comeBack);
+	addEventListener('pageshow', comeBack);
+	// Another page has opened while this one is on the screen too. If both opened again, they would take turns for ever.
+	addEventListener('storage', () => {
+		if (document.visibilityState === 'visible' && isOld()) {
+			window.name += ASIDE;
+			location.reload();
+		}
+	});
+	return { claim, isAside: () => window.name.includes(ASIDE) };
+})();
+		</script>
+		<script id="inside">
+// Whether the page is inside an app of Meta's, such as Messenger. Those open a link in a browser of their own. It has other
+// saved games than the phone's browser and than a game on the home screen, and may forget them.
+window.insideApp = (() => {
+	// In the name of a window where the player wants to stay. It may open its page again for a newer version.
+	const STAYS = ' stays';
+	const here = navigator.userAgent;
+	if (window.name.includes(STAYS) || !/\bFB_IAB\b|\bFBAN\b|\bFBAV\b|\bInstagram\b/.test(here)) {
+		return null;
+	}
+	const isAndroid = /Android/.test(here);
+	const address = location.host + location.pathname;
+	return {
+		browser: isAndroid ? 'your browser' : 'Safari',
+		stay: () => {
+			window.name += STAYS;
+		},
+		leave: () => {
+			if (isAndroid) {
+				location.href = `intent://${address}#Intent;scheme=https;end`;
+			} else {
+				// Facebook's app ignores this address in a plain link.
+				window.open(`x-safari-https://${address}`);
+			}
+		},
+	};
+})();
+		</script>
 		<script src="index.js"></script>
 		<script>
 {
 	const page = window.loadingPage;
-	const missing = window.Engine ? Engine.getMissingFeatures({ threads: false }) : [];
-	if (!window.Engine) {
-		page.fail('index.js is missing.');
-	} else if (missing.length) {
-		page.fail(missing.join(', '), "This browser can't show the game. Update it, or open this page in the newest Safari, Chrome, Edge, or Firefox.");
-	} else {
-		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?231bf2b366eb","fileSizes":{"index.pck?231bf2b366eb":32152300,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const start = () => {
+		const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"mainPack":"index.pck?80f862a2a7f1","fileSizes":{"index.pck?80f862a2a7f1":27059948,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		window.onlyPage.claim();
 		window.newestGame.watch(config.mainPack);
 		new Engine(config).startGame({
 			onProgress: (current, total) => total > 0 && page.download(current / total),
 			onExit: (code) => page.fail(`The game closed with code ${code}.`),
 		}).then(page.start, page.fail);
+	};
+	const startHere = {
+		words: 'Play here',
+		does: () => {
+			window.insideApp?.stay();
+			page.load();
+			start();
+		},
+	};
+	const askWhere = ({ browser, leave }) => page.ask(
+		`Let's open Pepperwick in ${browser}, so your cat is still there next time.`,
+		'Apps such as Messenger can forget your game. If Pepperwick is on your Home Screen, open it from there instead.',
+		{
+			words: `Open in ${browser}`,
+			does: () => {
+				leave();
+				// Nothing says whether it worked. If it did, nobody sees this.
+				page.tell(`Still here? Tap the three dots at the edge of the screen, and choose to open this page in ${browser}.`);
+			},
+		},
+		startHere,
+	);
+	const missing = window.Engine ? Engine.getMissingFeatures({ threads: false }) : [];
+	if (!window.Engine) {
+		page.fail('index.js is missing.');
+	} else if (missing.length) {
+		page.fail(missing.join(', '), "This browser can't show the game. Update it, or open this page in the newest Safari, Chrome, Edge, or Firefox.");
+	} else if (window.insideApp) {
+		askWhere(window.insideApp);
+	} else if (window.onlyPage.isAside()) {
+		page.ask('Pepperwick is open in another window.', 'Only one can be open at a time, so that nothing you do gets lost.', startHere);
+	} else {
+		start();
 	}
 }
 		</script>

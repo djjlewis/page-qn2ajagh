@@ -1,12 +1,13 @@
 The game itself is not open source. All rights are reserved.
 
-Sounds and music, all under CC0 (https://creativecommons.org/publicdomain/zero/1.0/):
+Sounds and music. Dan's recordings of Peppin are part of the game. All the others are under CC0 (https://creativecommons.org/publicdomain/zero/1.0/):
 
 cat_purractive_loop.wav: The purr while the cat is petted, unedited. Cat Purr & Meow (https://opengameart.org/content/cat-purr-meow) by Kerzoven
 meow_tabby_1.wav to meow_tabby_3.wav: The tabby's meows. Cat Meow 1 (https://freesound.org/people/steffcaffrey/sounds/262312/), 2 (https://freesound.org/people/steffcaffrey/sounds/262313/), and 3 (https://freesound.org/people/steffcaffrey/sounds/262314/) by steffcaffrey
 meow_ginger_1.wav: The second meow in cat_mewfood.wav. Cat Purr & Meow (https://opengameart.org/content/cat-purr-meow) by Kerzoven
 meow_ginger_2.wav and meow_ginger_3.wav: The two meows in cat_softmew.wav. The same page
 meow_black_1.wav to meow_black_3.wav: The fourth, third, and seventh meows. Cat Wants Food (https://freesound.org/people/Oneirophile/sounds/120160/) by Oneirophile
+meow_peppin_1.wav to meow_peppin_4.wav: Peppin's chirps. Dan's recording of Peppin, at 0:06.7, 0:17.5, 0:04.2, and 1:10.6
 eat_1.wav to eat_5.wav: Crunching, one for each bite. My cat Athos while eating dry food (https://freesound.org/people/piermic/sounds/323043/) by piermic, at 0:00.6, 0:02.4, 0:05.9, 0:08.6, and 0:17.2
 lap_1.wav to lap_8.wav: One lap of water each. Cat lapping from a cup (https://freesound.org/people/PhilllChabbb/sounds/345983/) by PhilllChabbb
 lick_1.wav to lick_6.wav: One lick of the fur each. A cat licking his tummy (https://freesound.org/people/DocSmilax/sounds/467080/) by DocSmilax, from 0:01.7 to 0:05.0
@@ -21,7 +22,8 @@ at_the_door_1.wav to at_the_door_3.wav: A new cat scratches at the front door, a
 tape_1.wav: The tape comes off the parcel. Tear tape (https://freesound.org/people/Grubzyy/sounds/422727/) by Grubzyy
 flaps_1.wav: The flaps of the parcel open. Open cardboard box compartment (https://freesound.org/people/newagesoup/sounds/364740/) by newagesoup
 paper_1.wav to paper_6.wav, and rip_1.wav and rip_2.wav: Paper crinkles, and a thing comes out of it. Paper, crumple, rip, unwrap gift (https://freesound.org/people/JohnsonBrandEditing/sounds/173939/) by JohnsonBrandEditing, after 0:08.8, and at 0:02.4 and 0:04.0
-kibble.wav: Biscuits fall into the bowl, without an end. Pouring cat biscuit into a bowl (https://freesound.org/people/Caitlin_100/sounds/365654/) by Caitlin_100
+kibble.wav: Biscuits fall into the bowl, without an end. Dan's recording of Peppin's dinner, from 0:59.5 to 1:02.7
+shake.wav: A bag of biscuits is shaken, for the tins, without an end. The same recording, from 0:40.4 to 0:43.0
 lamp_1.wav to lamp_4.wav: A lamp goes on or off. A light switch (https://freesound.org/people/FillSoko/sounds/257958/) by FillSoko
 clock.wav: Six ticks of the clock, without an end. A clock across a kitchen (https://freesound.org/people/Fauxtogramme/sounds/676288/) by Fauxtogramme, from 0:01.0, with most of the hum taken away
 rain.wav: Rain on the window, without an end. Rain on a window (https://freesound.org/people/AderuMoro/sounds/845591/) by AderuMoro, softened above 3,200 Hz
